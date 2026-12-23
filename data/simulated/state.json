@@ -1,0 +1,11 @@
+{
+  "installed": true,
+  "version": "4.6.1-1build4",
+  "running": false,
+  "enabled": true,
+  "pid": null,
+  "startedAt": null,
+  "configInitialized": true,
+  "lastAction": "Stopped service (simulated)",
+  "updatedAt": "2026-12-22T15:17:31.457Z"
+}

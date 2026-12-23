@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coturn Manager — WebRTC TURN/STUN Control Panel</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- Auth / First-Run Setup View -->
+  <div id="auth-screen" class="auth-screen hidden">
+    <div class="auth-card">
+      <div class="brand-row">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 3v4M12 17v4M3 12h4M17 12h4"></path>
+            <circle cx="12" cy="12" r="2.5"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1>Coturn Manager</h1>
+          <p class="muted">TURN &amp; STUN Control Panel for WebRTC</p>
+        </div>
+      </div>
+
+      <div id="auth-mode-pill" class="mode-pill"></div>
+
+      <form id="auth-form" class="stack-md">
+        <h2 id="auth-title">Sign In</h2>
+        <p id="auth-subtitle" class="muted small">Enter your administrator credentials to manage Coturn.</p>
+
+        <label class="field">
+          <span>Username</span>
+          <input type="text" id="auth-username" name="username" autocomplete="username" value="admin" required />
+        </label>
+
+        <label class="field">
+          <span>Password</span>
+          <input type="password" id="auth-password" name="password" autocomplete="current-password" minlength="8" required />
+        </label>
+
+        <label class="field hidden" id="auth-confirm-wrap">
+          <span>Confirm Password</span>
+          <input type="password" id="auth-password-confirm" name="passwordConfirm" autocomplete="new-password" minlength="8" />
+        </label>
+
+        <div id="auth-error" class="inline-error hidden"></div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="auth-submit">Continue</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 3v4M12 17v4M3 12h4M17 12h4"></path>
+            <circle cx="12" cy="12" r="2.5"></circle>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Coturn Manager</div>
+          <div class="brand-sub">WebRTC TURN/STUN</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="sidebar-nav">
+        <button class="nav-item active" data-view="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="lifecycle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+          <span>Install &amp; Remove</span>
+        </button>
+        <button class="nav-item" data-view="config">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 15.5A3.5 3.5 0 1 0 12 8.5a3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          <span>Configuration</span>
+        </button>
+        <button class="nav-item" data-view="credentials">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          <span>Credentials</span>
+        </button>
+        <button class="nav-item" data-view="diagnostics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          <span>Test &amp; Firewall</span>
+        </button>
+        <button class="nav-item" data-view="logs">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3m5 0h5"/></svg>
+          <span>Live Logs</span>
+        </button>
+        <button class="nav-item" data-view="backups">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 3"/></svg>
+          <span>Backups</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Admin &amp; Mode</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="sidebar-mode-badge" class="mode-pill"></div>
+        <button id="logout-btn" class="btn btn-ghost btn-sm btn-block">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Overview</h1>
+          <p id="page-subtitle" class="muted small">Coturn TURN/STUN server status and quick controls</p>
+        </div>
+        <div class="topbar-actions">
+          <button id="refresh-all-btn" class="btn btn-secondary btn-sm">Refresh</button>
+        </div>
+      </header>
+
+      <div id="sim-banner" class="banner banner-amber hidden">
+        <strong>Simulation Mode Active:</strong>
+        <span id="sim-banner-reason">Actions run against a local sandbox in ./data/simulated without modifying the host OS.</span>
+        <button class="btn btn-ghost btn-xs" data-jump="settings">Switch Mode</button>
+      </div>
+
+      <!-- OVERVIEW VIEW -->
+      <section class="view active" id="view-overview"></section>
+
+      <!-- LIFECYCLE VIEW -->
+      <section class="view" id="view-lifecycle"></section>
+
+      <!-- CONFIGURATION VIEW -->
+      <section class="view" id="view-config"></section>
+
+      <!-- CREDENTIALS VIEW -->
+      <section class="view" id="view-credentials"></section>
+
+      <!-- DIAGNOSTICS VIEW -->
+      <section class="view" id="view-diagnostics"></section>
+
+      <!-- LOGS VIEW -->
+      <section class="view" id="view-logs"></section>
+
+      <!-- BACKUPS VIEW -->
+      <section class="view" id="view-backups"></section>
+
+      <!-- SETTINGS VIEW -->
+      <section class="view" id="view-settings"></section>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button class="btn btn-ghost btn-xs" id="modal-close">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

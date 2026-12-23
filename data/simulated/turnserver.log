@@ -1,0 +1,4 @@
+2026-12-22 15:15:35: INFO: Coturn server v4.6.1-1build4 started (PID 13684) [simulated]
+2026-12-22 15:15:35: INFO: IO method (main listener thread): epoll (with changelist)
+2026-12-22 15:15:35: INFO: Relay address configured; STUN/TURN listener bound to 0.0.0.0:3478
+2026-12-22 15:17:31: INFO: SIGTERM received; shutting down turnserver gracefully [simulated]

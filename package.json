@@ -1,0 +1,27 @@
+{
+  "name": "coturn-manager",
+  "version": "1.0.0",
+  "description": "Node.js web application to install, configure, monitor, test, and remove Coturn TURN/STUN servers for WebRTC applications.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "start:simulate": "COTURN_MANAGER_MODE=simulate node src/server.js",
+    "start:live": "COTURN_MANAGER_MODE=live node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "coturn",
+    "turn",
+    "stun",
+    "webrtc",
+    "ice",
+    "admin",
+    "dashboard"
+  ],
+  "license": "MIT"
+}
